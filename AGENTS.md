@@ -96,12 +96,13 @@ If you change the headline, title or role, update `index.html` to match: `<title
 - `data:` is also allowed in `img-src`.
 - `https://challenges.cloudflare.com` in `script-src` and `frame-src`, for the Turnstile widget.
 - `https://fonts.googleapis.com` in `style-src` and `https://fonts.gstatic.com` in `font-src`, for the Google Fonts import in `src/index.css`.
+- `https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in `connect-src`, for the Cloudflare Web Analytics beacon that Cloudflare injects into production HTML.
 
 It has no `'unsafe-inline'`, so:
 
 - Do not add inline `<script>` or `<style>` blocks, `on*` attributes or `javascript:` URLs. The JSON-LD `<script type="application/ld+json">` in `index.html` is data, so CSP does not block it.
 - Any new third-party script, font, iframe, image or API origin must be added to the matching directive in the same change, or it fails silently in production. Check the browser console for CSP violations.
-- If Cloudflare Web Analytics is turned on, it injects a beacon that needs `https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in `connect-src`.
+- Cloudflare Web Analytics is on. If it is turned off in the dashboard, remove its two origins from the CSP.
 
 `npm run dev` does not apply `_headers`. To test headers locally, use `npm run build && npx wrangler pages dev dist`.
 
