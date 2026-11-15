@@ -27,10 +27,10 @@ CI (`.github/workflows/ci.yml`) calls the shared jmusick/ci `baseline` and `web-
 ## Layout
 
 ```
-index.html                # <head> SEO: title, meta description, Open Graph, Twitter, JSON-LD
+index.html                # <head>: Google Fonts links, SEO title, meta description, Open Graph, Twitter, JSON-LD
 src/App.jsx               # the whole page: content data, contact form and markup in one component
 src/App.css               # component styles
-src/index.css             # global styles, Google Fonts import, theme tokens (CSS variables on :root)
+src/index.css             # global styles, theme tokens (CSS variables on :root)
 src/main.jsx              # React entry point
 functions/api/contact.js  # Pages Function: POST /api/contact (Turnstile check + Cloudflare Email Sending)
 public/_headers           # Cloudflare security (CSP, HSTS) and cache headers
@@ -38,7 +38,7 @@ public/sitemap.xml        # sitemap (update <lastmod> when content changes)
 public/robots.txt
 public/404.html           # real 404 page; its presence makes Pages return 404 for unknown paths, not the SPA fallback
 public/404.css            # external stylesheet for 404.html (CSP forbids inline styles)
-public/projects/          # project screenshots, referenced as /projects/<name>.png
+public/projects/          # project screenshots: <name>-400/-800/-1400.webp, 16:10 top crops
 vite.config.js            # injects __APP_VERSION__ from package.json
 wrangler.toml             # Cloudflare Pages config: project name, compatibility date, plaintext [vars]
 .dev.vars.example         # template for local Function secrets (.dev.vars is git-ignored)
@@ -58,7 +58,7 @@ wrangler.toml             # Cloudflare Pages config: project name, compatibility
 Portfolio data lives in arrays near the top of `App()` in `src/App.jsx`. The introduction, About text, section descriptions, and contact copy are in the component markup.
 
 - `skills`: the base skills list.
-- `projectGroups`: project groups (`UnitedHealthcare`, `Personal`). Each project takes `name`, `description` and `stack` (a comma-separated string), plus optional `liveLink`/`liveLinkText`, `link`/`linkText`, `secondaryLink`/`secondaryLinkText`, and `image`/`imageWidth`/`imageHeight`. Repository links require both URL and text; work projects omit those fields.
+- `projectGroups`: project groups (`UnitedHealthcare`, `Personal`). Each project takes `name`, `description` and `stack` (a comma-separated string), plus optional `liveLink`/`liveLinkText`, `link`/`linkText`, `secondaryLink`/`secondaryLinkText`, and `image` (a base path such as `/projects/tagstash`, without size or extension). Repository links require both URL and text; work projects omit those fields.
 - `experience`: roles, each with `title`, `company`, `range` and `bullets`.
 
 The skills section is derived from these arrays, so keep it consistent when you edit them:
@@ -68,7 +68,7 @@ The skills section is derived from these arrays, so keep it consistent when you 
 - `globalSkillExclusions` hides stack items that should not appear as skills.
 - The `frontEndSkills`, `backEndSkills`, `softwareSkills` and `businessSkills` sets choose each skill's category. A skill that is in none of them falls into "Platforms & Tools", so add new skills to the right set.
 
-To add a project, add an approved screenshot to `public/projects/`, set its path and original pixel dimensions in `image`, `imageWidth`, and `imageHeight`, add the entry to the right group, and check where new stack items land in the skills categories. Screenshot links use `liveLink`. CSS crops previews to 16:10 from the top.
+To add a project, crop an approved screenshot to 16:10 from the top, export it as `public/projects/<name>-400.webp`, `-800.webp` and `-1400.webp` (keep the full-size original in the asset workspace, not `public/`), set `image` to `/projects/<name>`, add the entry to the right group, and check where new stack items land in the skills categories. Screenshot links use `liveLink`. The `<img>` uses `srcset` over `screenshotWidths` and stays lazy-loaded.
 
 `displayProjectGroups` derives the page order from these arrays: featured personal applications, UnitedHealthcare projects, then supporting websites. Entries retain their array order within each displayed group. The `featuredProjectNames` set selects Firelands Current, Tagstash, and The Hidden Lodge for the larger layout; update that set if a featured project is renamed. Supporting sites use compact screenshot thumbnails. About and the location/current-role snapshot follow Projects.
 
@@ -95,7 +95,7 @@ If you change the headline, title or role, update `index.html` to match: `<title
 - `'self'` for scripts, styles, images, `fetch` (`/api/contact`) and form posts.
 - `data:` is also allowed in `img-src`.
 - `https://challenges.cloudflare.com` in `script-src` and `frame-src`, for the Turnstile widget.
-- `https://fonts.googleapis.com` in `style-src` and `https://fonts.gstatic.com` in `font-src`, for the Google Fonts import in `src/index.css`.
+- `https://fonts.googleapis.com` in `style-src` and `https://fonts.gstatic.com` in `font-src`, for the Google Fonts stylesheet linked in `index.html`.
 - `https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in `connect-src`, for the Cloudflare Web Analytics beacon that Cloudflare injects into production HTML.
 
 It has no `'unsafe-inline'`, so:

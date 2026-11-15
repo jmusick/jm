@@ -119,9 +119,7 @@ function App() {
           liveLinkText: 'View website',
           link: 'https://github.com/jmusick/firelands-current',
           linkText: 'Site repo',
-          image: '/projects/firelands-current.png',
-          imageWidth: 1425,
-          imageHeight: 891,
+          image: '/projects/firelands-current',
         },
         {
           name: 'Tagstash',
@@ -134,9 +132,7 @@ function App() {
           linkText: 'Site repo',
           secondaryLink: 'https://github.com/jmusick/TagstashExtension',
           secondaryLinkText: 'Extension repo',
-          image: '/projects/tagstash.png',
-          imageWidth: 1440,
-          imageHeight: 2391,
+          image: '/projects/tagstash',
         },
         {
           name: 'The Hidden Lodge',
@@ -148,9 +144,7 @@ function App() {
           liveLinkText: 'View website',
           link: 'https://github.com/jmusick/HiddenLodgeWebsite',
           linkText: 'Site repo',
-          image: '/projects/hiddenlodge.png',
-          imageWidth: 1440,
-          imageHeight: 2391,
+          image: '/projects/hiddenlodge',
         },
         {
           name: 'Simon Rook',
@@ -161,9 +155,7 @@ function App() {
           liveLinkText: 'View website',
           link: 'https://github.com/jmusick/SimonRook',
           linkText: 'Site repo',
-          image: '/projects/simonrook.png',
-          imageWidth: 1440,
-          imageHeight: 2860,
+          image: '/projects/simonrook',
         },
         {
           name: 'Dorian Black',
@@ -174,9 +166,7 @@ function App() {
           liveLinkText: 'View website',
           link: 'https://github.com/jmusick/DorianBlack',
           linkText: 'Site repo',
-          image: '/projects/dorianblack.png',
-          imageWidth: 1440,
-          imageHeight: 1800,
+          image: '/projects/dorianblack',
         },
         {
           name: 'JD Musick',
@@ -188,9 +178,7 @@ function App() {
           liveLinkText: 'View website',
           link: 'https://github.com/jmusick/JDMusick',
           linkText: 'Site repo',
-          image: '/projects/jdmusick.png',
-          imageWidth: 1440,
-          imageHeight: 1800,
+          image: '/projects/jdmusick',
         },
         {
           name: 'Pneumaris Band',
@@ -201,14 +189,14 @@ function App() {
           liveLinkText: 'View website',
           link: 'https://github.com/jmusick/pneumaris',
           linkText: 'Site repo',
-          image: '/projects/pneumaris.png',
-          imageWidth: 1440,
-          imageHeight: 2391,
+          image: '/projects/pneumaris',
         },
       ],
     },
   ]
 
+  // Each screenshot is a 16:10 top crop exported as <image>-<width>.webp at these widths.
+  const screenshotWidths = [400, 800, 1400]
   const featuredProjectNames = new Set([
     'Firelands Current',
     'Tagstash',
@@ -696,9 +684,17 @@ function App() {
                           aria-label={`View ${project.name} website`}
                         >
                           <img
-                            src={project.image}
-                            width={project.imageWidth}
-                            height={project.imageHeight}
+                            src={`${project.image}-800.webp`}
+                            srcSet={screenshotWidths
+                              .map((width) => `${project.image}-${width}.webp ${width}w`)
+                              .join(', ')}
+                            sizes={
+                              featuredProjectNames.has(project.name)
+                                ? '(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 683px'
+                                : '(max-width: 700px) 112px, 160px'
+                            }
+                            width="1400"
+                            height="875"
                             alt={`${project.name} preview`}
                             className="project-image"
                             loading="lazy"

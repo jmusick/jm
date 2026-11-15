@@ -127,9 +127,9 @@ public/
 ├── 404.html            # Not-found page; makes unknown paths return HTTP 404
 ├── 404.css             # Stylesheet for 404.html
 ├── _headers            # Cloudflare cache & security headers (CSP, HSTS)
-├── bg.png              # Social share image; not used as a hero background
+├── share.jpg           # Social share image (og:image, twitter:image)
 ├── favicon.svg         # Active browser favicon
-├── projects/           # Project screenshot images
+├── projects/           # Project screenshots (16:10 WebP at 400/800/1400px)
 ├── robots.txt
 └── sitemap.xml
 
@@ -181,7 +181,7 @@ Page content lives in `src/App.jsx`. The portfolio data arrays are:
 
 The introduction, About text, section descriptions, and contact copy are in the component markup. `displayProjectGroups` presents featured personal applications first, UnitedHealthcare projects next, and supporting websites last; entries keep their array order within each displayed group. The `featuredProjectNames` set selects Firelands Current, Tagstash, and The Hidden Lodge for the larger layout. Update that set if those names change. Supporting sites use compact screenshot thumbnails. About and the location/current-role snapshot follow Projects.
 
-For a project screenshot, add the approved image to `public/projects/` and set `image`, `imageWidth`, and `imageHeight` on the project entry. The dimensions are the original image dimensions; CSS displays a responsive 16:10 crop from the top. Repository links need both a URL and its text (`link`/`linkText`, or `secondaryLink`/`secondaryLinkText`). Work projects omit those fields. Screenshot links use `liveLink`.
+For a project screenshot, crop the approved image to 16:10 from the top, export `public/projects/<name>-400.webp`, `-800.webp` and `-1400.webp`, and set `image: '/projects/<name>'` on the project entry. The page serves them through `srcset`. Repository links need both a URL and its text (`link`/`linkText`, or `secondaryLink`/`secondaryLinkText`). Work projects omit those fields. Screenshot links use `liveLink`.
 
 Each project's `stack` is merged into the skills list. New skills are sorted into categories by the `frontEndSkills`, `backEndSkills`, `softwareSkills`, and `businessSkills` sets, and anything not listed falls into Platforms & Tools. See [AGENTS.md](AGENTS.md) for the details.
 
