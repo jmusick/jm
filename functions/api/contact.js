@@ -29,13 +29,27 @@ const EMAIL_SEND_TIMEOUT_MS = 10_000
 const TURNSTILE_ACTION = 'contact'
 const SUCCESS_MESSAGE = "Message sent! I'll get back to you soon."
 
+// Pages applies public/_headers to static responses only, so Function
+// responses carry their own hardening headers.
+const RESPONSE_HEADERS = {
+  'Content-Type': 'application/json',
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Strict-Transport-Security': 'max-age=31536000',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+  'Referrer-Policy': 'no-referrer',
+}
+
+// Cloudflare's Turnstile test secrets are honored only when the request itself
+// arrives on a loopback host (wrangler pages dev). The host comes from the
+// request URL, never from a header or client input.
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
+const isLocalRequest = (request) => LOCAL_HOSTNAMES.has(new URL(request.url).hostname)
+
 const json = (payload, status = 200) =>
   new Response(JSON.stringify(payload), {
     status,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
+    headers: RESPONSE_HEADERS,
   })
 
 const asString = (value) => (typeof value === 'string' ? value.trim() : '')
@@ -113,9 +127,14 @@ const verifyTurnstile = async (request, env, token) => {
       .split(',')
       .map((hostname) => hostname.trim().toLowerCase())
       .filter(Boolean)
-    // Cloudflare's test secret (local dev only) reports example.com and no
-    // action, so only the success flag is meaningful for it.
+    // Cloudflare's test secret reports example.com and no action, so only the
+    // success flag is meaningful for it. That is accepted on loopback hosts
+    // only; on production and preview hosts a test-key result fails closed.
     const isTestKeyResult = data.metadata?.result_with_testing_key === true
+    if (isTestKeyResult && !isLocalRequest(request)) {
+      console.error('Rejected a Turnstile test-key result on a non-local host')
+      return { ok: false, status: 400, error: 'Verification failed. Please try again.' }
+    }
     const valid =
       data.success === true &&
       (isTestKeyResult ||
