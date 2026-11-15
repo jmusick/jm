@@ -40,6 +40,7 @@ function ContactForm() {
   const [fieldError, setFieldError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [captchaToken, setCaptchaToken] = useState('')
+  const formRef = useRef(null)
   const turnstileRef = useRef(null)
   const turnstileWidgetId = useRef(null)
   const errorTimer = useRef(null)
@@ -53,8 +54,21 @@ function ContactForm() {
 
   useEffect(() => {
     let cancelled = false
+    let started = false
+    let observer
+    const form = formRef.current
 
-    loadTurnstile()
+    // Turnstile loads about 2 MB of challenge resources, so wait until the
+    // form is near the viewport or something in it gets focus.
+    const startTurnstile = () => {
+      if (started) return
+      started = true
+      observer?.disconnect()
+      form?.removeEventListener('focusin', startTurnstile)
+      renderTurnstile()
+    }
+
+    const renderTurnstile = () => loadTurnstile()
       .then((turnstile) => {
         if (cancelled || !turnstileRef.current) return
         turnstileWidgetId.current = turnstile.render(turnstileRef.current, {
@@ -95,8 +109,23 @@ function ContactForm() {
         })
       })
 
+    if (form && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) startTurnstile()
+        },
+        { rootMargin: '800px 0px' }
+      )
+      observer.observe(form)
+      form.addEventListener('focusin', startTurnstile)
+    } else {
+      startTurnstile()
+    }
+
     return () => {
       cancelled = true
+      observer?.disconnect()
+      form?.removeEventListener('focusin', startTurnstile)
       clearTimeout(errorTimer.current)
       if (turnstileWidgetId.current !== null) {
         window.turnstile?.remove(turnstileWidgetId.current)
@@ -188,6 +217,7 @@ function ContactForm() {
 
   return (
     <form
+      ref={formRef}
       method="post"
       action="/api/contact"
       onSubmit={handleFormSubmit}
