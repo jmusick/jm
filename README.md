@@ -118,7 +118,11 @@ functions/
 └── api/contact.js      # Contact form endpoint (Pages Function)
 
 src/
-├── App.jsx             # Main component with all content
+├── App.jsx             # Page layout and markup
+├── components/
+│   └── ContactForm.jsx # Contact form and Turnstile widget
+├── data/
+│   └── portfolio.js    # Projects, experience, skills and derived groupings
 ├── App.css             # Component styling
 ├── index.css           # Global styles and theme variables
 └── main.jsx            # React entry point
@@ -173,13 +177,13 @@ Keep the `theme-color` meta tag in `index.html` in sync with `--bg`. Use `--cont
 
 ### Content
 
-Page content lives in `src/App.jsx`. The portfolio data arrays are:
+Portfolio data lives in `src/data/portfolio.js`. Its arrays are:
 
 - `experience` — Work history
 - `projectGroups` — Project portfolio, grouped (`UnitedHealthcare`, `Personal`)
 - `skills` — Base skills list
 
-The introduction, About text, section descriptions, and contact copy are in the component markup. `displayProjectGroups` presents featured personal applications first, UnitedHealthcare projects next, and supporting websites last; entries keep their array order within each displayed group. The `featuredProjectNames` set selects Firelands Current, Tagstash, and The Hidden Lodge for the larger layout. Update that set if those names change. Supporting sites use compact screenshot thumbnails. About and the location/current-role snapshot follow Projects.
+The introduction, About text, section descriptions, and contact copy are in the `src/App.jsx` markup. `displayProjectGroups` presents featured personal applications first, UnitedHealthcare projects next, and supporting websites last; entries keep their array order within each displayed group. The `featuredProjectNames` set selects Firelands Current, Tagstash, and The Hidden Lodge for the larger layout. Update that set if those names change. Supporting sites use compact screenshot thumbnails. About and the location/current-role snapshot follow Projects.
 
 For a project screenshot, crop the approved image to 16:10 from the top, export `public/projects/<name>-400.webp`, `-800.webp` and `-1400.webp`, and set `image: '/projects/<name>'` on the project entry. The page serves them through `srcset`. Repository links need both a URL and its text (`link`/`linkText`, or `secondaryLink`/`secondaryLinkText`). Work projects omit those fields. Screenshot links use `liveLink`.
 

@@ -28,7 +28,9 @@ CI (`.github/workflows/ci.yml`) calls the shared jmusick/ci `baseline` and `web-
 
 ```
 index.html                # <head>: Google Fonts links, SEO title, meta description, Open Graph, Twitter, JSON-LD
-src/App.jsx               # the whole page: content data, contact form and markup in one component
+src/App.jsx               # page layout and markup; composes the data and the contact form
+src/data/portfolio.js     # portfolio content (projects, experience, skills) and derived groupings
+src/components/ContactForm.jsx  # contact form state, submission and Turnstile widget lifecycle
 src/App.css               # component styles
 src/index.css             # global styles, theme tokens (CSS variables on :root)
 src/main.jsx              # React entry point
@@ -55,7 +57,7 @@ wrangler.toml             # Cloudflare Pages config: project name, compatibility
 
 ## Editing content
 
-Portfolio data lives in arrays near the top of `App()` in `src/App.jsx`. The introduction, About text, section descriptions, and contact copy are in the component markup.
+Portfolio data lives in exported arrays in `src/data/portfolio.js`, which also derives the skills categories and display groups. The introduction, About text, section descriptions, and contact copy are in the `src/App.jsx` markup.
 
 - `skills`: the base skills list.
 - `projectGroups`: project groups (`UnitedHealthcare`, `Personal`). Each project takes `name`, `description` and `stack` (a comma-separated string), plus optional `liveLink`/`liveLinkText`, `link`/`linkText`, `secondaryLink`/`secondaryLinkText`, and `image` (a base path such as `/projects/tagstash`, without size or extension). Repository links require both URL and text; work projects omit those fields.
@@ -80,7 +82,7 @@ If you change the headline, title or role, update `index.html` to match: `<title
 - Icons come from `react-icons/fi` (the Feather set) only.
 - Theme colors are CSS variables in `src/index.css`. Reuse them instead of hard-coding colors.
 - Keep the `theme-color` meta tag in `index.html` in sync with `--bg`. Headings use Sora; body text uses Source Sans 3.
-- The contact form posts to `/api/contact`, a Pages Function that verifies Cloudflare Turnstile server-side and sends through the Cloudflare Email Sending REST API. The Turnstile site key in `App.jsx` is public; on localhost it switches to Cloudflare's always-pass test key.
+- The contact form posts to `/api/contact`, a Pages Function that verifies Cloudflare Turnstile server-side and sends through the Cloudflare Email Sending REST API. The Turnstile site key in `src/components/ContactForm.jsx` is public; on localhost it switches to Cloudflare's always-pass test key.
 - `/api/contact` accepts only `POST` (other methods get 405 with `Allow: POST`), requires `Content-Type: application/json` (415), caps the body at 32 KiB of streamed bytes (413), and gives the email send a 10-second deadline. Every response carries nosniff, HSTS, a restrictive CSP, `no-store` and `Referrer-Policy: no-referrer` from the Function itself, since `_headers` does not reach Function responses. Turnstile test-key results (`result_with_testing_key`) are accepted only when the request URL host is `localhost`, `127.0.0.1` or `[::1]`; elsewhere they fail closed, and real tokens must match the action and `TURNSTILE_HOSTNAMES`. Request-rate limiting is not enforced in code: it is expected to come from a Cloudflare WAF rate-limiting rule on `/api/contact`, an unverified dashboard control.
 - Plaintext Function config (`CF_ACCOUNT_ID`, `EMAIL_FROM_CONTACT`, `TURNSTILE_HOSTNAMES`) goes in `wrangler.toml` `[vars]`, which Pages treats as the source of truth. Secrets (`CF_EMAIL_API_TOKEN`, `TURNSTILE_SECRET_KEY`, `CONTACT_TO_EMAIL`) live only in the Pages dashboard or a local `.dev.vars`. Never commit them. After input validation, non-honeypot submissions return 503 if any of the six is missing.
 - `name` in `wrangler.toml` must stay `jm`, matching the Pages project. If the site gets a new domain, add it to `TURNSTILE_HOSTNAMES` and to the Turnstile widget's hostnames in the Cloudflare dashboard.
