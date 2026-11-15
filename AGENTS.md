@@ -11,7 +11,7 @@ Personal portfolio and resume site for Justin Musick, served at https://justinmu
 ```bash
 npm install        # install dependencies
 npm run dev        # dev server at http://localhost:5173
-npm run build      # production build to dist/
+npm run build      # production build to dist/, with the page prerendered into dist/index.html
 npm run preview    # serve the production build locally
 npm run lint       # ESLint (flat config in eslint.config.js)
 ```
@@ -20,7 +20,7 @@ Requires Node 20.19+ (20.x), 22.13+ (22.x), or 24+ to satisfy Vite 8 and ESLint 
 
 `npm run dev` does not serve the contact form's `/api/contact` endpoint. To exercise it locally, copy `.dev.vars.example` to `.dev.vars` (git-ignored), then run `npm run build && npx wrangler pages dev dist`. On `localhost`/`127.0.0.1` the page uses Cloudflare's always-pass Turnstile test site key, which pairs with the test secret in the example. A real `CF_EMAIL_API_TOKEN` in `.dev.vars` sends real email.
 
-There is no test suite. Before you finish a change, run `npm run lint` and `npm run build`. Lint ignores `dist/` and Wrangler's generated `.wrangler/` folder.
+There is no test suite. Before you finish a change, run `npm run lint` and `npm run build`. Lint ignores `dist/`, `dist-ssr/` and Wrangler's generated `.wrangler/` folder.
 
 CI (`.github/workflows/ci.yml`) calls the shared jmusick/ci `baseline` and `web-app` workflows, pinned by commit SHA with the release tag as a comment, and runs `npm run lint` and `npm run build`. Its `CI gate` job is the one check to require. `.github/dependabot.yml` keeps npm packages and those pins current; do not replace a SHA pin with a floating tag.
 
@@ -33,7 +33,9 @@ src/data/portfolio.js     # portfolio content (projects, experience, skills) and
 src/components/ContactForm.jsx  # contact form state, submission and Turnstile widget lifecycle
 src/App.css               # component styles
 src/index.css             # global styles, theme tokens (CSS variables on :root)
-src/main.jsx              # React entry point
+src/main.jsx              # React entry point: hydrates the prerendered markup (createRoot under npm run dev)
+src/entry-server.jsx      # build-time renderToString entry used by scripts/prerender.js
+scripts/prerender.js      # writes the rendered App into dist/index.html after the client and SSR builds
 functions/api/contact.js  # Pages Function: POST /api/contact (Turnstile check + Cloudflare Email Sending)
 public/_headers           # Cloudflare security (CSP, HSTS) and cache headers
 public/sitemap.xml        # sitemap (update <lastmod> when content changes)
@@ -78,6 +80,7 @@ If you change the headline, title or role, update `index.html` to match: `<title
 
 ## Conventions
 
+- The page is prerendered in Node at build time, so module-level code and render functions must not touch `window` or `document`. Put browser access in effects or event handlers, and keep the first client render identical to the server render so hydration matches.
 - Plain JavaScript and JSX, not TypeScript. Match the existing style: 2-space indent, single quotes, no semicolons.
 - Icons come from `react-icons/fi` (the Feather set) only.
 - Theme colors are CSS variables in `src/index.css`. Reuse them instead of hard-coding colors.

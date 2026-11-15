@@ -314,6 +314,12 @@ function App() {
             <div className="section-heading contact-copy">
               <h2 className="section-title">Contact</h2>
               <p>Have a role or project in mind? Send me a message.</p>
+              <noscript>
+                <p>
+                  The contact form needs JavaScript. You can also reach me on
+                  LinkedIn.
+                </p>
+              </noscript>
               <a
                 href={linkedInUrl}
                 target="_blank"

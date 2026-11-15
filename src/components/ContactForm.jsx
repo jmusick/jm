@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+
+const subscribeToNothing = () => () => {}
 
 // Turnstile site keys are public. Local runs (vite dev or wrangler pages dev)
 // use Cloudflare's always-pass test key, which pairs with the test secret in
@@ -41,6 +43,13 @@ function ContactForm() {
   const turnstileRef = useRef(null)
   const turnstileWidgetId = useRef(null)
   const errorTimer = useRef(null)
+  // The page is prerendered, so the form exists before (or without) JavaScript.
+  // Sending stays disabled until hydration, when the submit handler is attached.
+  const isHydrated = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -178,7 +187,12 @@ function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleFormSubmit} className="contact-form">
+    <form
+      method="post"
+      action="/api/contact"
+      onSubmit={handleFormSubmit}
+      className="contact-form"
+    >
       <div className="form-group">
         <label htmlFor="name">Name</label>
         <input
@@ -243,7 +257,7 @@ function ContactForm() {
 
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || !isHydrated}
         className="submit-button"
       >
         {isSubmitting ? 'Sending...' : 'Send message'}

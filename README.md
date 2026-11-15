@@ -125,7 +125,8 @@ src/
 │   └── portfolio.js    # Projects, experience, skills and derived groupings
 ├── App.css             # Component styling
 ├── index.css           # Global styles and theme variables
-└── main.jsx            # React entry point
+├── entry-server.jsx    # Build-time render entry for prerendering
+└── main.jsx            # React entry point (hydrates the prerendered page)
 
 public/
 ├── 404.html            # Not-found page; makes unknown paths return HTTP 404
