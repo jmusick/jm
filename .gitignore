@@ -23,6 +23,7 @@ venv/
 env/
 
 # Editor directories and files
+/.claude/launch.json
 .vscode/*
 !.vscode/extensions.json
 .idea
