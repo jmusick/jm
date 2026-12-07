@@ -174,7 +174,7 @@ Edit CSS variables in `src/index.css` under `:root`:
 --control-line: #738698;
 ```
 
-Keep the `theme-color` meta tag in `index.html` in sync with `--bg`. Use `--control-line` for form-field boundaries and `--line` for decorative dividers.
+Keep the `theme-color` meta tag in `index.html` in sync with `--paper`, the color at the top of the page. Use `--control-line` for form-field boundaries and `--line` for decorative dividers.
 
 ### Content
 

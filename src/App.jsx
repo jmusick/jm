@@ -1,15 +1,11 @@
 import './App.css'
 import { useState } from 'react'
 import {
-  FiBriefcase,
   FiChevronDown,
   FiDownload,
   FiExternalLink,
   FiGithub,
-  FiLayers,
   FiLinkedin,
-  FiMonitor,
-  FiServer,
 } from 'react-icons/fi'
 import ContactForm from './components/ContactForm.jsx'
 import {
@@ -21,13 +17,6 @@ import {
   linkedInUrl,
   screenshotWidths,
 } from './data/portfolio.js'
-
-const categoryIcons = {
-  'Front End': FiMonitor,
-  'Back End': FiServer,
-  'Platforms & Tools': FiLayers,
-  Business: FiBriefcase,
-}
 
 function App() {
   const version = __APP_VERSION__
@@ -44,7 +33,15 @@ function App() {
       <div className="site-shell" id="top">
         <nav className="site-nav" aria-label="Main navigation">
           <a className="wordmark" href="#top" aria-label="Justin Musick, back to top">
-            <img className="brand-mark" src="/jm-keystone.webp" alt="" width="1774" height="887" />
+            <img
+              className="brand-mark"
+              src="/jm-keystone-208.webp"
+              srcSet="/jm-keystone-208.webp 208w, /jm-keystone-312.webp 312w"
+              sizes="104px"
+              alt=""
+              width="208"
+              height="104"
+            />
           </a>
           <div className="nav-links">
             <a href="#projects">Projects</a>
@@ -64,52 +61,50 @@ function App() {
               people. I also develop and support 20+ configurable portals that
               serve millions.
             </p>
-            <div className="cta-row">
-              <a className="btn btn-primary" href="#projects">
-                View projects
-              </a>
-              <a className="btn btn-secondary" href="#contact">
+            <div className="hero-actions">
+              <a className="btn btn-primary" href="#contact">
                 Contact me
               </a>
-            </div>
-            <div className="hero-profile-links">
-              <a
-                className="profile-link"
-                href={githubUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <FiGithub aria-hidden="true" /> GitHub
-              </a>
-              <a
-                className="profile-link"
-                href={linkedInUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <FiLinkedin aria-hidden="true" /> LinkedIn
-              </a>
-              <a className="profile-link" href="/resume.pdf" download>
-                <FiDownload aria-hidden="true" /> Resume (PDF)
-              </a>
+              <div className="hero-profile-links">
+                <a
+                  className="profile-link"
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <FiGithub aria-hidden="true" /> GitHub
+                </a>
+                <a
+                  className="profile-link"
+                  href={linkedInUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <FiLinkedin aria-hidden="true" /> LinkedIn
+                </a>
+                <a className="profile-link" href="/resume.pdf" download>
+                  <FiDownload aria-hidden="true" /> Resume (PDF)
+                </a>
+              </div>
             </div>
           </div>
         </header>
 
         <main id="main">
           <section className="panel" id="projects">
-            <div className="projects-heading">
-              <h2 className="section-title">Projects</h2>
-              <p>Healthcare systems, web apps, and independent projects.</p>
-            </div>
-            {displayProjectGroups.map((group) => (
+            <h2 className="section-title projects-title">Projects</h2>
+            {displayProjectGroups.map((group, groupIndex) => (
               <div
                 className={`project-group ${group.className}`}
                 key={group.title}
               >
                 <h3 className="project-group-title">{group.title}</h3>
                 <div className="project-grid">
-                  {group.projects.map((project) => (
+                  {group.projects.map((project, projectIndex) => {
+                    // The first screenshot sits in the first screen on desktop.
+                    const isFirstImage = groupIndex === 0 && projectIndex === 0
+
+                    return (
                     <article
                       className={`project-card ${
                         featuredProjectNames.has(project.name)
@@ -140,7 +135,8 @@ function App() {
                             height="875"
                             alt={`${project.name} preview`}
                             className="project-image"
-                            loading="lazy"
+                            loading={isFirstImage ? 'eager' : 'lazy'}
+                            fetchPriority={isFirstImage ? 'high' : undefined}
                           />
                         </a>
                       )}
@@ -195,7 +191,8 @@ function App() {
                         </div>
                       </div>
                     </article>
-                  ))}
+                    )
+                  })}
                 </div>
               </div>
             ))}
@@ -282,30 +279,20 @@ function App() {
             </div>
           </section>
 
-          <section className="panel split-section" id="skills">
-            <div className="section-heading">
-              <h2 className="section-title">Skills</h2>
-              <p>Languages, platforms, and working knowledge.</p>
-            </div>
+          <section className="panel skills-section" id="skills">
+            <h2 className="section-title">Skills</h2>
             <div className="skills-columns">
               {Object.entries(categorizedSkills).map(
-                ([category, categorySkills]) => {
-                  const CategoryIcon = categoryIcons[category]
-
-                  return (
-                    <div className="skills-column" key={category}>
-                      <h3 className="skills-category-title">
-                        <CategoryIcon aria-hidden="true" />
-                        <span>{category}</span>
-                      </h3>
-                      <ul className="skill-list">
-                        {categorySkills.map((skill) => (
-                          <li key={skill}>{skill}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )
-                }
+                ([category, categorySkills]) => (
+                  <div className="skills-column" key={category}>
+                    <h3 className="skills-category-title">{category}</h3>
+                    <ul className="skill-list">
+                      {categorySkills.map((skill) => (
+                        <li key={skill}>{skill}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )
               )}
             </div>
           </section>
@@ -343,10 +330,7 @@ function App() {
               target="_blank"
               rel="noreferrer"
             >
-              <FiGithub aria-hidden="true" /> GitHub
-            </a>
-            <a href="/sitemap.xml" target="_blank" rel="noreferrer">
-              Sitemap
+              <FiGithub aria-hidden="true" /> Site source
             </a>
             <a href="#top">Back to top</a>
           </div>
