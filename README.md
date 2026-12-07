@@ -89,7 +89,7 @@ Build settings:
 - **Build command:** `npm run build`
 - **Build output directory:** `dist`
 
-`wrangler.toml` is the Pages config: project name, Functions compatibility date, and plaintext `[vars]`. Because the file is present, Pages treats it as the source of truth for plaintext variables, so change them there rather than in the dashboard. `public/_headers` sets cache and security headers for static responses, including a Content Security Policy that allows only the site itself, Turnstile, and Google Fonts. Pages Function responses need their own applicable headers. If you add a third-party script, font, or API, add its origin to the policy too. The Vite dev server ignores `_headers`; `npx wrangler pages dev dist` applies it to static responses.
+`wrangler.toml` is the Pages config: project name, Functions compatibility date, and plaintext `[vars]`. Because the file is present, Pages treats it as the source of truth for plaintext variables, so change them there rather than in the dashboard. `public/_headers` sets cache and security headers for static responses, including a Content Security Policy that allows only the site itself, Turnstile, Google Fonts, and the Cloudflare Web Analytics beacon. Pages Function responses need their own applicable headers. If you add a third-party script, font, or API, add its origin to the policy too. The Vite dev server ignores `_headers`; `npx wrangler pages dev dist` applies it to static responses.
 
 ### Contact form configuration
 
@@ -134,9 +134,14 @@ public/
 ├── _headers            # Cloudflare cache & security headers (CSP, HSTS)
 ├── share.jpg           # Social share image (og:image, twitter:image)
 ├── favicon.svg         # Active browser favicon
+├── jm-keystone-*.webp  # JM logo in the navigation (208/312px)
+├── resume.pdf          # Downloadable resume (no phone or email)
 ├── projects/           # Project screenshots (16:10 WebP at 400/800/1400px)
 ├── robots.txt
 └── sitemap.xml
+
+scripts/
+└── prerender.js        # Writes the rendered page into dist/index.html at build time
 
 index.html              # Page shell with SEO metadata and JSON-LD
 wrangler.toml           # Cloudflare Pages config
@@ -149,17 +154,7 @@ CLAUDE.md               # Imports AGENTS.md for Claude
 
 ### Local assets and project materials
 
-Website source, deployment files, and implementation documentation belong in this repository (`C:\Users\JD\source\jm`). Original artwork and supporting project materials live separately in `C:\Users\JD\projects\jm`:
-
-- `assets/` — brand originals and recovered exports with provenance
-- `working/` — drafts and generated artwork awaiting curation
-- `resources/` — references, organization records, and dated raw audit evidence
-- `exports/` — approved, optimized deliverables ready for website use
-- `archive/` — retired material
-
-Use lowercase kebab-case for folders. Preserve recovered export attachment names and provenance; use kebab-case for new curated filenames. Copy only approved deployment assets into `public/`, and update references in source. Keep private materials and raw audit evidence outside the public repository.
-
-Track audit findings, priorities, and status in [GitHub issues](https://github.com/jmusick/jm/issues). Audit reports and raw evidence stay in the local asset workspace under `resources/audits/YYYY-MM-DD/`, outside this repository.
+Original artwork and supporting materials live outside this repository, in a separate local asset workspace. Copy only approved deployment assets into `public/`, and keep private materials and raw audit evidence out of this public repository. Track audit findings, priorities, and status in [GitHub issues](https://github.com/jmusick/jm/issues). See [Local assets and documentation](AGENTS.md#local-assets-and-documentation) in AGENTS.md for the folder layout and naming rules.
 
 ### Theme
 
@@ -178,21 +173,9 @@ Keep the `theme-color` meta tag in `index.html` in sync with `--paper`, the colo
 
 ### Content
 
-Portfolio data lives in `src/data/portfolio.js`. Its arrays are:
+Portfolio data (projects, experience, and skills) lives in `src/data/portfolio.js`; the introduction, About text, section descriptions, and contact copy are in the `src/App.jsx` markup. Project stacks feed the skills list automatically. See [Editing content](AGENTS.md#editing-content) in AGENTS.md for the data fields, featured projects, screenshot exports, and skill categories.
 
-- `experience` — Work history
-- `projectGroups` — Project portfolio, grouped (`UnitedHealthcare`, `Personal`)
-- `skills` — Base skills list
-
-The introduction, About text, section descriptions, and contact copy are in the `src/App.jsx` markup. `displayProjectGroups` presents featured personal applications first, UnitedHealthcare projects next, and supporting websites last; entries keep their array order within each displayed group. The `featuredProjectNames` set selects Firelands Current, Tagstash, and The Hidden Lodge for the larger layout. Update that set if those names change. Supporting sites use compact screenshot thumbnails. About and the location/current-role snapshot follow Projects.
-
-For a project screenshot, crop the approved image to 16:10 from the top, export `public/projects/<name>-400.webp`, `-800.webp` and `-1400.webp`, and set `image: '/projects/<name>'` on the project entry. The page serves them through `srcset`. Repository links need both a URL and its text (`link`/`linkText`, or `secondaryLink`/`secondaryLinkText`). Work projects omit those fields. Screenshot links use `liveLink`.
-
-Each project's `stack` is merged into the skills list. New skills are sorted into categories by the `frontEndSkills`, `backEndSkills`, `softwareSkills`, and `businessSkills` sets, and anything not listed falls into Platforms & Tools. See [AGENTS.md](AGENTS.md) for the details.
-
-If you change the title or role, also update the metadata and JSON-LD in `index.html`.
-
-Content releases update the version in both `package.json` and `package-lock.json` with `npm version <patch|minor> --no-git-tag-version`. Vite exposes that version as `__APP_VERSION__` for the footer. Update `public/sitemap.xml` when page content changes. The downloadable resume lives at `public/resume.pdf` and carries no phone number or email address; do not publish either anywhere on the site.
+If you change the title or role, also update the metadata and JSON-LD in `index.html`. Content releases bump the version with `npm version <patch|minor> --no-git-tag-version`, which the footer shows. Update `public/sitemap.xml` when page content changes. The downloadable resume, `public/resume.pdf`, carries no phone number or email address; do not publish either anywhere on the site.
 
 ## License
 
